@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BibTeX Validator</title>
+    <!-- 1. Loads your CSS -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div id="header">
+        <div class="header-brand">
+            <h1>BibTeX Validator</h1>
+            <span class="header-subtitle">Verify and complete citation metadata</span>
+        </div>
+        <div class="header-actions">
+            <button type="button" id="load-sample-btn" class="btn-secondary">Load Sample</button>
+            <button type="button" id="clear-btn" class="btn-secondary">Clear</button>
+        </div>
+    </div>
+    <div id="main-content">
+        <div id="main-window" class="column">
+            <h2>
+                Source Bibtext
+            </h2>
+            <div id="textbox">
+                <form action="127.0.0.1:8000" method="post">
+                    <label for="bibtext-source">Source Bibtext</label>
+                    <textarea id="bibtext-source" name="bibtext-source" rows="40" cols="40" required
+                        placeholder="Drag and Drop or paste bibtext file"></textarea>
+                    <button type="submit">Verify</button>
+                </form>
+            </div>
+        </div>
+        <div id="card-display" class="card-container column">
+            <h2 id="card-display-title">Results</h2>
+            <div id="inner-card-display">
+                <div id="status-placeholder" class="state-empty">
+                    <div class="spinner" hidden></div>
+                    <p id="status-message">
+                        No references validated yet.<br />
+                        Paste or drop a <code>.bib</code> file on the left and click <strong>Verify</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <template id="result-card-template">
+            <article class="result-card" data-status="">
+                <header class="card-header">
+                    <span class="cite-key">@citation_key</span>
+                    <span class="status-badge">Status</span>
+                </header>
+
+                <div class="card-body">
+                    <h3 class="cite-title">Paper Title Goes Here</h3>
+                    <p class="cite-meta">
+                        <span class="cite-author">Author Name</span> &bull;
+                        <span class="cite-year">2024</span>
+                    </p>
+                    <p class="cite-identifier">
+                        <a class="cite-link" href="#" target="_blank" rel="noopener noreferrer">10.1000/xyz</a>
+                    </p>
+                </div>
+
+                <!-- Shown only when missing_fields is non-empty -->
+                <div class="card-missing" hidden>
+                    <strong>Missing fields:</strong> <span class="missing-list"></span>
+                </div>
+
+                <!-- Optional: Collapsible raw/suggested BibTeX -->
+                <details class="card-details">
+                    <summary>View BibTeX</summary>
+                    <pre><code class="bibtex-code"></code></pre>
+                </details>
+            </article>
+        </template>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
