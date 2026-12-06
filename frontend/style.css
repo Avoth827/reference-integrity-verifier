@@ -1,4 +1,3 @@
-/* Reset & Base Typography */
 *,
 *::before,
 *::after {
@@ -16,7 +15,7 @@ body {
 
 
 
-/* Top Header */
+
 #header {
     grid-area: header;
     background-color: #ffffff;
@@ -35,7 +34,7 @@ body {
     gap: 0.6rem;
 }
 
-/* Shared Base Button Styles */
+
 .header-actions button {
     margin: 0 15px 0 15px;
     font-family: inherit;
@@ -59,7 +58,7 @@ body {
     outline-offset: 2px;
 }
 
-/* Load Sample: Crisp Secondary Button */
+
 #load-sample-btn {
     background-color: #f8fafc;
     color: #1e293b;
@@ -73,7 +72,7 @@ body {
     color: #1d4ed8;
 }
 
-/* Clear: Subtle Ghost Button with Red Hover Cue */
+
 #clear-btn {
     background-color: transparent;
     color: #64748b;
@@ -100,7 +99,7 @@ body {
     margin: 10px;
 }
 
-/* Left Column: Input Panel */
+
 #main-window {
     background-color: #ffffff;
     border: 1px solid #e5e7eb;
@@ -131,7 +130,6 @@ body {
 #bibtext-source {
     width: 100%;
     min-height: 80px;
-    /* Overrides rows="40" for cleaner viewport fit */
     padding: 0.75rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.85rem;
@@ -152,7 +150,7 @@ body {
     background-color: #ffffff;
 }
 
-/* Optional class you can toggle in JS during dragover */
+
 #bibtext-source.drag-active {
     border-color: #2563eb;
     background-color: #eff6ff;
@@ -175,7 +173,6 @@ body {
     background-color: #1d4ed8;
 }
 
-/* Right Column: Results Cards */
 #card-display {
     display: flex;
     flex-direction: column;
@@ -207,7 +204,6 @@ body {
     background-color: #ffffff;
     border: 1px solid #e5e7eb;
     border-left: 5px solid #9ca3af;
-    /* Default border accent */
     border-radius: 8px;
     padding: 1rem 1.25rem;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -273,7 +269,6 @@ body {
     color: #b91c1c;
 }
 
-/* Card Body */
 .cite-title {
     font-size: 1rem;
     font-weight: 600;
@@ -300,7 +295,6 @@ body {
     text-decoration: underline;
 }
 
-/* Missing Fields Warning Callout */
 .card-missing {
     font-size: 0.85rem;
     background-color: #fffbeb;
