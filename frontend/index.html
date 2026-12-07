@@ -26,11 +26,11 @@
                 Source Bibtext
             </h2>
             <div id="textbox">
-                <form action="127.0.0.1:8000" method="post">
+                <form id="textbox-form" action="javascript:void(0);" method="post">
                     <label for="bibtext-source">Source Bibtext</label>
                     <textarea id="bibtext-source" name="bibtext-source" rows="40" cols="40" required
                         placeholder="Drag and Drop or paste bibtext file"></textarea>
-                    <button type="submit">Verify</button>
+                    <button id="verify-btn" type="submit">Verify</button>
                 </form>
             </div>
         </div>
@@ -54,13 +54,13 @@
                 </header>
 
                 <div class="card-body">
-                    <h3 class="cite-title">Paper Title Goes Here</h3>
+                    <h3 class="cite-title">Unknown</h3>
                     <p class="cite-meta">
-                        <span class="cite-author">Author Name</span> &bull;
-                        <span class="cite-year">2024</span>
+                        <span class="cite-author">Unknown</span> &bull;
+                        <span class="cite-year">Date Unknown</span>
                     </p>
                     <p class="cite-identifier">
-                        <a class="cite-link" href="#" target="_blank" rel="noopener noreferrer">10.1000/xyz</a>
+                        <a class="cite-link" href="#" target="_blank" rel="noopener noreferrer">None</a>
                     </p>
                 </div>
 
@@ -71,14 +71,14 @@
 
 
                 <details class="card-details">
-                    <summary>View BibTeX</summary>
+                    <summary>View Raw BibTeX</summary>
                     <pre><code class="bibtex-code"></code></pre>
                 </details>
             </article>
         </template>
     </div>
 
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
 </body>
 
 </html>

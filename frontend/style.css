@@ -130,6 +130,7 @@ body {
 #bibtext-source {
     width: 100%;
     min-height: 80px;
+    height: 400px;
     padding: 0.75rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.85rem;
@@ -331,6 +332,40 @@ body {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.8rem;
     color: #1e293b;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#status-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: #4b5563;
+}
+
+#status-placeholder.state-error {
+    color: #b91c1c;
+}
+
+.spinner {
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid #e5e7eb;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Stack columns on smaller screens */
