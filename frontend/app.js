@@ -1,10 +1,13 @@
 import { validateBibtex } from './api.js';
 import { setDisplayState, renderResultCards, clearResultCards } from './ui.js';
 
+const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
 
 document.addEventListener("DOMContentLoaded", () => {
 
     const verifyBtn = document.getElementById("verify-btn");
+    const dropZone = document.querySelector(".drop-zone");
+    const fileInput = document.querySelector("#file-input");
     if (verifyBtn == null) {
         console.error("Could not get verify button");
         return;
@@ -18,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const form = document.getElementById("textbox-form")
         const textarea = document.getElementById("bibtext-source")
+        if (!textarea) return;
         if (form && !form.reportValidity()) return;
 
         const rawBibtex = textarea.value.trim();
@@ -46,7 +50,66 @@ document.addEventListener("DOMContentLoaded", () => {
             verifyBtn.disabled = false;
         }
     });
+
+    if (dropZone) {
+        dropZone.addEventListener("dragover", (event) => {
+            console.log("dragover event");
+            event.preventDefault();
+        });
+        dropZone.addEventListener("drop", (event) => {
+            console.log("drop event");
+            event.preventDefault();
+            readBibTeXFile(event.dataTransfer.files?.[0]);
+        });
+
+    } else {
+        console.error("drop-zone could not be found")
+    }
+    if (fileInput) {
+        fileInput.addEventListener("change", (event) => {
+            readBibTeXFile(event.target.files?.[0]);
+        });
+        fileInput.addEventListener("click", (event) => {
+            event.target.value = '';
+        });
+    }
 });
+
+
+async function readBibTeXFile(file) {
+    if (file) {
+        const textArea = document.querySelector("#bibtext-source");
+        if (!textArea) return;
+        if (!file) return;
+
+        if (!file.name.toLowerCase().endsWith('.bib')) {
+            setDisplayState("error", "Please select a .bib file.");
+            return;
+        }
+
+        if (file.size === 0) {
+            setDisplayState('error', 'The selected .bib file is empty.');
+            return;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+            setDisplayState('error', 'File is too large (max 2 MB).');
+            return;
+        }
+
+
+
+        try {
+            const text = await file.text();
+            if (text.includes("\0")) {
+                setDisplayState("error", "This file does not appear to be plain text.");
+                return;
+            }
+            textArea.value = text;
+        } catch (err) {
+            setDisplayState('error', `Could not read file: ${err.message}`);
+        }
+    };
+}
 
 
 

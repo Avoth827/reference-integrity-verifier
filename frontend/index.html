@@ -21,18 +21,19 @@
         </div>
     </div>
     <div id="main-content">
-        <div id="main-window" class="column">
+        <div id="main-window" class="column drop-zone">
             <h2>
                 Source Bibtext
             </h2>
             <div id="textbox">
-                <form id="textbox-form" action="javascript:void(0);" method="post">
+                <form id="textbox-form">
                     <label for="bibtext-source">Source Bibtext</label>
                     <textarea id="bibtext-source" name="bibtext-source" rows="40" cols="40" required
                         placeholder="Drag and Drop or paste bibtext file"></textarea>
-                    <button id="verify-btn" type="submit">Verify</button>
+                    <button id="verify-btn" type="button">Verify</button>
                 </form>
             </div>
+            <input id="file-input" type="file" accept=".bib">
         </div>
         <div id="card-display" class="card-container column">
             <h2 id="card-display-title">Results</h2>
