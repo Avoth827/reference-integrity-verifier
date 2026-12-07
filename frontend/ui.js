@@ -11,6 +11,7 @@ export function setDisplayState(state, message = "") {
         setDisplayAreaMessage("Error! " + message);
         placeholder.hidden = false;
         setSpinnerHidden(true);
+        clearResultCards();
     } else if (state === "loading") {
         setSpinnerHidden(false);
         setDisplayAreaMessage(message)
