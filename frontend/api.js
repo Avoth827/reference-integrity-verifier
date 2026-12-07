@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 
-const { API_BASE_URL, REQUEST_TIMEOUT_MS } = CONFIG;
+const { API_BASE_URL, API_ENDPOINT, REQUEST_TIMEOUT_MS } = CONFIG;
 /**
  * Sends raw BibTeX text to the validation backend and returns parsed results.
  * @param {string} bibtexText - Raw BibTeX content from the textarea or dropped file.
@@ -11,7 +11,7 @@ export async function validateBibtex(bibtexText) {
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-        const response = await fetch(`${API_BASE_URL}/api/validate`, {
+        const response = await fetch(`${API_BASE_URL}${API_ENDPOINT}`, {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
