@@ -1,6 +1,6 @@
-const API_BASE_URL = 'http://127.0.0.1:8000';
-const REQUEST_TIMEOUT_MS = 15000;
+import { CONFIG } from './config.js';
 
+const { API_BASE_URL, REQUEST_TIMEOUT_MS } = CONFIG;
 /**
  * Sends raw BibTeX text to the validation backend and returns parsed results.
  * @param {string} bibtexText - Raw BibTeX content from the textarea or dropped file.

@@ -1,7 +1,9 @@
 import { validateBibtex } from './api.js';
 import { setDisplayState, renderResultCards, clearResultCards } from './ui.js';
 
-const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
+import { CONFIG } from './config.js';
+
+const MAX_FILE_BYTES = CONFIG.MAX_FILE_BYTES;
 
 document.addEventListener("DOMContentLoaded", () => {
 
