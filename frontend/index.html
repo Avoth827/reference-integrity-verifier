@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BibTeX Validator</title>
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div id="header">
+        <div class="header-brand">
+            <h1>BibTeX Validator</h1>
+            <span class="header-subtitle">Verify and complete citation metadata</span>
+        </div>
+        <div class="header-actions" hidden>
+            <button type="button" id="load-sample-btn" class="btn-secondary">Load Sample</button>
+            <button type="button" id="clear-btn" class="btn-secondary">Clear</button>
+        </div>
+    </div>
+    <div id="main-content">
+        <div id="main-window" class="column drop-zone">
+            <h2>
+                Source Bibtext
+            </h2>
+            <div id="textbox">
+                <form id="textbox-form">
+                    <label for="bibtext-source">Source Bibtext</label>
+                    <textarea id="bibtext-source" name="bibtext-source" rows="40" cols="40" required
+                        placeholder="Drag and Drop or paste bibtext file"></textarea>
+                    <button id="verify-btn" type="button">Verify</button>
+                </form>
+            </div>
+            <input id="file-input" type="file" accept=".bib">
+        </div>
+        <div id="card-display" class="card-container column">
+            <h2 id="card-display-title">Results</h2>
+            <div class="filter-controls">
+                <label for="status-filter">Filter:</label>
+                <select id="status-filter">
+                    <option value="all">All</option>
+                    <option value="correct">Correct</option>
+                    <option value="missing_info">Missing Info</option>
+                    <option value="not_found">Not Found</option>
+                </select>
+            </div>
+            <p id="filter-empty-msg" hidden>No references match the selected status.</p>
+            <div id="inner-card-display">
+                <div id="status-placeholder" class="state-empty">
+                    <div class="spinner" hidden></div>
+                    <p id="status-message">
+                        No references validated yet.<br />
+                        Paste or drop a <code>.bib</code> file on the left and click <strong>Verify</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <template id="result-card-template">
+            <article class="result-card" data-status="">
+                <header class="card-header">
+                    <span class="cite-key">@citation_key</span>
+                    <span class="status-badge">Status</span>
+                </header>
+
+                <div class="card-body">
+                    <h3 class="cite-title">Unknown</h3>
+                    <p class="cite-meta">
+                        <span class="cite-author">Unknown</span> &bull;
+                        <span class="cite-year">Date Unknown</span>
+                    </p>
+                    <p class="cite-identifier">
+                        <a class="cite-link" href="#" target="_blank" rel="noopener noreferrer">None</a>
+                    </p>
+                </div>
+
+
+                <div class="card-missing" hidden>
+                    <strong>Missing fields:</strong> <span class="missing-list"></span>
+                </div>
+
+
+                <details class="card-details">
+                    <summary>View Raw BibTeX</summary>
+                    <pre><code class="bibtex-code"></code></pre>
+                </details>
+            </article>
+        </template>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
