@@ -106,3 +106,27 @@ function createResultCard(ref) {
 
     document.getElementById("inner-card-display").appendChild(clone);
 }
+
+
+export function filterResultCards(status) {
+    const cards = document.querySelectorAll('.result-card');
+    const emptyMsg = document.getElementById('filter-empty-msg');
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+        const matches = status === 'all' || card.dataset.status === status;
+        card.hidden = !matches;
+        if (matches) visibleCount++;
+    });
+
+    if (emptyMsg) {
+        emptyMsg.hidden = cards.length === 0 || visibleCount > 0;
+    }
+}
+
+export function resetStatusFilter() {
+    const statusFilter = document.getElementById('status-filter');
+    const emptyMsg = document.getElementById('filter-empty-msg');
+    if (statusFilter) statusFilter.value = 'all';
+    if (emptyMsg) emptyMsg.hidden = true;
+}

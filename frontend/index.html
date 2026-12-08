@@ -37,6 +37,16 @@
         </div>
         <div id="card-display" class="card-container column">
             <h2 id="card-display-title">Results</h2>
+            <div class="filter-controls">
+                <label for="status-filter">Filter:</label>
+                <select id="status-filter">
+                    <option value="all">All</option>
+                    <option value="correct">Correct</option>
+                    <option value="missing_info">Missing Info</option>
+                    <option value="not_found">Not Found</option>
+                </select>
+            </div>
+            <p id="filter-empty-msg" hidden>No references match the selected status.</p>
             <div id="inner-card-display">
                 <div id="status-placeholder" class="state-empty">
                     <div class="spinner" hidden></div>

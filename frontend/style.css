@@ -188,6 +188,29 @@ body {
     margin: 10rem 2rem;
 }
 
+.result-card[hidden],
+#filter-empty-msg[hidden] {
+    display: none;
+}
+
+.results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 2rem;
+}
+
+#filter-empty-msg {
+    margin-left: 3rem;
+}
+
 #card-display h2#card-display-title {
     margin: 1em;
 }

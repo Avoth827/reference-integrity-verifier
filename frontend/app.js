@@ -1,5 +1,5 @@
 import { validateBibtex } from './api.js';
-import { setDisplayState, renderResultCards, clearResultCards } from './ui.js';
+import { setDisplayState, renderResultCards, clearResultCards, filterResultCards, resetStatusFilter, } from './ui.js';
 
 import { CONFIG } from './config.js';
 
@@ -35,6 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         verifyBtn.disabled = true;
         clearResultCards();
+        resetStatusFilter();
         try {
             setDisplayState('loading', 'Validating references against Crossref and web sources...');
             const data = await validateBibtex(rawBibtex);
@@ -73,6 +74,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         fileInput.addEventListener("click", (event) => {
             event.target.value = '';
+        });
+    }
+
+    const statusFilter = document.getElementById('status-filter');
+
+    if (statusFilter) {
+        statusFilter.addEventListener('change', (event) => {
+            filterResultCards(event.target.value);
         });
     }
 });
