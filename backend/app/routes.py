@@ -27,13 +27,21 @@ def validate_references():
 
     elif "file" in request.files:
         file = request.files["file"]
-        bibtex = file.read().decode("utf-8")
+
+        try:
+            bibtex = file.read().decode("utf-8")
+        except UnicodeDecodeError:
+            return jsonify({"detail": "Uploaded file must use UTF-8 encoding"}), 400
 
     if not bibtex.strip():
-        return jsonify({"error": "No BibTeX content provided"}), 400
+        return jsonify({"detail": "No BibTeX content provided"}), 400
 
     try:
         references = parse_bibtex(bibtex)
+
+        if not references:
+            return jsonify({"detail": "No valid BibTex references found"}), 400
+
         results = []
 
         for reference in references:
@@ -66,4 +74,4 @@ def validate_references():
         })
 
     except Exception as error:
-        return jsonify({"error": str(error)}), 400
+        return jsonify({"detail": str(error)}), 400

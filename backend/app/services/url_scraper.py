@@ -28,12 +28,33 @@ def scrape_url(url):
             if name and content:
                 metadata[name.lower()] = content
 
+        title = (
+            metadata.get("citation_title")
+            or metadata.get("og:title")
+            or (soup.title.get_text(strip=True) if soup.title else "")
+        )
+
+
+        author = (
+            metadata.get("citation_author")
+            or metadata.get("author", "")
+        )
+
+
+        publication_date = (
+            metadata.get("citation_publication_date")
+            or metadata.get("article:published_time", "")
+        )
+
+        year = publication_date[:4] if publication_date else ''
+
         return {
             "title": title,
-            "author": metadata.get("author", ""),
+            "author": author,
+            "year": year,
             "description": metadata.get("description", ""),
             "url": url
         }
 
-    except requests.RequestException:
+    except (requests.RequestException, ValueError):
         return None
