@@ -4,7 +4,6 @@
 
 
 export function setDisplayState(state, message = "") {
-    //errors and loading in card display/ toaster
     const placeholder = document.getElementById("status-placeholder");
     const statusMessage = document.getElementById("status-message");
     if (state === "error") {
