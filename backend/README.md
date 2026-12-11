@@ -11,6 +11,7 @@ The backend of the Reference Integrity Verifier is built using Python and Flask.
 Create and activate a virtual environment:
 
 `python -m venv .venv`
+
 `source .venv/bin/activate`
 
 Install dependencies:
