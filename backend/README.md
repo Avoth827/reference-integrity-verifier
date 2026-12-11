@@ -10,16 +10,16 @@ The backend of the Reference Integrity Verifier is built using Python and Flask.
 
 Create and activate a virtual environment:
 
-python -m venv .venv
-source .venv/bin/activate
+`python -m venv .venv`
+`source .venv/bin/activate`
 
 Install dependencies:
 
-pip install -r requirements.txt
+`pip install -r requirements.txt`
 
 Run the Backend
 
-python3 run.py
+`python3 run.py`
 
 The backend runs at http://127.0.0.1:5000.
 
