@@ -63,9 +63,18 @@ def validate_references():
 
             comparison = compare_metadata(reference, retrieved)
 
+            # this dictionary is here because the names in the frontend and backend do not match
+            status_mapping = {
+                "Verified": "correct",
+                "Incomplete": "missing_info",
+                "Not Found": "not_found",
+                "Possible Match": "possible_match"
+            }
+
             results.append({
                 **reference,
-                **comparison
+                **comparison,
+                "status": status_mapping[comparison["status"]]
             })
 
         return jsonify({
