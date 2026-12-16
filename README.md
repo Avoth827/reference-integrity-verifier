@@ -13,7 +13,7 @@ Academic bibliographies frequently contain broken links, incorrect DOIs, or inco
 * **Multi-Source Verification:**
   * **DOI Lookup:** Queries the [Crossref API](https://api.crossref.org/swagger-ui/index.html#/) when a DOI is present.
   * **URL Scraping:** Uses Requests and Beautiful Soup to retrieve and parse metadata from web pages when only a URL is provided.
-  * **Keyword Search:** Uses OpenAlex to search for publications using available information such as title, author, and year when neither a DOI nor a URL is available.
+* **Keyword Search:** Uses [OpenAlex](https://openalex.org/) to search for publications using available information such as title, author, and year when neither a DOI nor a URL is available.
     
 ## How It Works
 
