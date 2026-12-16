@@ -8,7 +8,6 @@ Technology Stack
 * Requests
 * BeautifulSoup
 * Crossref API
-* OpenAlex API
 Project Structure
 backend/
 ├── app/
@@ -27,7 +26,7 @@ Features
 * Parses BibTeX references.
 * Checks publication metadata using Crossref when a DOI is available.
 * Retrieves webpage metadata when a URL is available.
-* Searches for publications using OpenAlex when DOI and URL information are unavailable.
+* Searches for publications by title using Crossref when DOI and URL information are unavailable.
 * Compares original reference information with retrieved metadata.
 * Identifies missing information and metadata mismatches.
 * Provides suggested corrections when available.

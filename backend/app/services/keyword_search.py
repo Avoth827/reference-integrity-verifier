@@ -13,23 +13,36 @@ def title_similarity(title1, title2):
     return len(matching_words)/ len(words1)
 
 
+def get_year(work):
+    date_info = (
+        work.get("published")
+        or work.get("published-print")
+        or work.get("published-online")
+        or {}
+    )
+
+    date_parts = date_info.get("date-parts", [[None]])
+
+    return date_parts[0][0] if date_parts and date_parts[0] else None
+
+
 def search_by_keywords(title, author=None, year=None):
     if not title:
         return None
 
     try:
         response = requests.get(
-            "https://api.openalex.org/works",
+            "https://api.crossref.org/works",
             params={
-                "search": title,
-                "per-page": 5
+                "query.bibliographic": title,
+                "rows": 5
             },
             timeout=10
         )
 
         response.raise_for_status()
 
-        results = response.json().get("results", [])
+        results = response.json().get("message", {}).get("items", [])
 
         if not results:
             return None
@@ -39,12 +52,14 @@ def search_by_keywords(title, author=None, year=None):
 
         # compare the title with each search result
         for work in results:
-           retrieved_title = work.get("title", "")
+           # crossref gives the title as a list
+           titles = work.get("title") or [""]
+           retrieved_title = titles[0]
 
            score = title_similarity(title, retrieved_title)
 
           # extra points when year matches
-           if year and str(work.get("publication_year")) == str(year):
+           if year and str(get_year(work)) == str(year):
                score += 0.2
 
            if author:
@@ -53,12 +68,9 @@ def search_by_keywords(title, author=None, year=None):
 
               retrieved_authors = []
 
-              for item in work.get("authorships", []):
-                  author_info = item.get("author")
-
-                  if author_info:
-                      retrieved_authors.append(
-                          author_info.get("display_name", "").lower()
+              for item in work.get("author", []):
+                  retrieved_authors.append(
+                      item.get("family", "").lower()
                   )
 
               if any(original_surname in name for name in retrieved_authors):
@@ -73,18 +85,14 @@ def search_by_keywords(title, author=None, year=None):
         if not best_work or best_score < 0.6:
            return None
 
-        authors = [
-            item["author"]["display_name"]
-            for item in best_work.get("authorships", [])
-            if item.get("author")
-        ]
+        best_titles = best_work.get("title") or [""]
 
         return {
-            "title": best_work.get("title", ""),
-            "author": authors,
-            "year": best_work.get("publication_year"),
-            "doi": best_work.get("doi", ""),
-            "url": best_work.get("id", "")
+            "title": best_titles[0],
+            "author": best_work.get("author", []),
+            "year": get_year(best_work),
+            "doi": best_work.get("DOI", ""),
+            "url": best_work.get("URL", "")
         }
 
     except requests.RequestException:

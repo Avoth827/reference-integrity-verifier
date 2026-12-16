@@ -3,20 +3,21 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
-from app.services.keyword_search import search_by_keywords, title_similarity
+from app.services.keyword_search import get_year, search_by_keywords, title_similarity
 
 
-OPENALEX_URL = "https://api.openalex.org/works"
+CROSSREF_URL = "https://api.crossref.org/works"
 TITLE = "Computing Machinery and Intelligence"
+DOI = "10.1093/mind/LIX.236.433"
 
 
-def openalex_work(**overrides):
+def crossref_work(**overrides):
     work = {
-        "id": "https://openalex.org/W2047497245",
-        "title": TITLE,
-        "publication_year": 1950,
-        "doi": "https://doi.org/10.1093/mind/LIX.236.433",
-        "authorships": [{"author": {"display_name": "Alan M. Turing"}}],
+        "title": [TITLE],
+        "author": [{"given": "Alan M.", "family": "Turing"}],
+        "published": {"date-parts": [[1950, 10, 1]]},
+        "DOI": DOI,
+        "URL": f"https://doi.org/{DOI}",
     }
     work.update(overrides)
     return work
@@ -41,7 +42,7 @@ def make_response(json_body=None, status_code=200, json_error=None):
 
 def search_with_works(works, title=TITLE, author=None, year=None):
     with patch("app.services.keyword_search.requests.get") as mock_get:
-        mock_get.return_value = make_response({"results": works})
+        mock_get.return_value = make_response({"message": {"items": works}})
         result = search_by_keywords(title, author, year)
     return result, mock_get
 
@@ -76,6 +77,30 @@ def test_title_similarity_empty_title_returns_zero(title1, title2):
     assert title_similarity(title1, title2) == 0
 
 
+# ---------- get_year ----------
+
+def test_get_year_from_published():
+    assert get_year({"published": {"date-parts": [[1950, 10, 1]]}}) == 1950
+
+
+@pytest.mark.parametrize("date_key", ["published-print", "published-online"])
+def test_get_year_falls_back_to_print_or_online(date_key):
+    assert get_year({date_key: {"date-parts": [[2019]]}}) == 2019
+
+
+def test_get_year_prefers_published():
+    work = {
+        "published": {"date-parts": [[2020]]},
+        "published-print": {"date-parts": [[2021]]},
+    }
+    assert get_year(work) == 2020
+
+
+@pytest.mark.parametrize("work", [{}, {"published": {}}, {"published": {"date-parts": []}}])
+def test_get_year_missing_date_returns_none(work):
+    assert get_year(work) is None
+
+
 # ---------- empty input ----------
 
 @pytest.mark.parametrize("title", [None, ""])
@@ -87,12 +112,12 @@ def test_empty_title_returns_none_without_request(title):
 
 # ---------- request ----------
 
-def test_request_sent_to_openalex_with_title_search():
-    _, mock_get = search_with_works([openalex_work()])
+def test_request_sent_to_crossref_with_title_search():
+    _, mock_get = search_with_works([crossref_work()])
 
     mock_get.assert_called_once_with(
-        OPENALEX_URL,
-        params={"search": TITLE, "per-page": 5},
+        CROSSREF_URL,
+        params={"query.bibliographic": TITLE, "rows": 5},
         timeout=10,
     )
 
@@ -100,54 +125,63 @@ def test_request_sent_to_openalex_with_title_search():
 # ---------- successful match ----------
 
 def test_exact_title_match_returns_normalised_result():
-    result, _ = search_with_works([openalex_work()])
+    result, _ = search_with_works([crossref_work()])
 
     assert result == {
         "title": TITLE,
-        "author": ["Alan M. Turing"],
+        "author": [{"given": "Alan M.", "family": "Turing"}],
         "year": 1950,
-        "doi": "https://doi.org/10.1093/mind/LIX.236.433",
-        "url": "https://openalex.org/W2047497245",
+        "doi": DOI,
+        "url": f"https://doi.org/{DOI}",
     }
 
 
 def test_multiple_authors_kept_in_order():
-    work = openalex_work(authorships=[
-        {"author": {"display_name": "Ashish Vaswani"}},
-        {"author": {"display_name": "Noam Shazeer"}},
-        {"author": {"display_name": "Niki Parmar"}},
-    ])
+    authors = [
+        {"given": "Ashish", "family": "Vaswani"},
+        {"given": "Noam", "family": "Shazeer"},
+        {"given": "Niki", "family": "Parmar"},
+    ]
 
-    result, _ = search_with_works([work])
+    result, _ = search_with_works([crossref_work(author=authors)])
 
-    assert result["author"] == ["Ashish Vaswani", "Noam Shazeer", "Niki Parmar"]
+    assert result["author"] == authors
 
 
-def test_authorships_without_author_are_skipped():
-    work = openalex_work(authorships=[
-        {"author": None},
-        {},
-        {"author": {"display_name": "Alan M. Turing"}},
+def test_author_without_family_name_does_not_crash():
+    # e.g. a group author such as a consortium
+    work = crossref_work(author=[
+        {"name": "Some Research Consortium"},
+        {"given": "Alan M.", "family": "Turing"},
     ])
 
     result, _ = search_with_works([work], author="Turing, Alan")
 
-    assert result["author"] == ["Alan M. Turing"]
+    assert result is not None
 
 
 def test_missing_optional_fields_use_defaults():
-    work = {"title": TITLE}
+    work = {"title": [TITLE]}
 
     result, _ = search_with_works([work])
 
     assert result == {"title": TITLE, "author": [], "year": None, "doi": "", "url": ""}
 
 
+@pytest.mark.parametrize("bad_title", [None, []])
+def test_work_without_title_is_skipped(bad_title):
+    works = [crossref_work(URL="untitled", title=bad_title), crossref_work(URL="good")]
+
+    result, _ = search_with_works(works)
+
+    assert result["url"] == "good"
+
+
 # ---------- choosing the best result ----------
 
 def test_best_scoring_work_is_chosen():
-    weak = openalex_work(id="weak", title="Computing Machinery")
-    strong = openalex_work(id="strong", title=TITLE)
+    weak = crossref_work(URL="weak", title=["Computing Machinery"])
+    strong = crossref_work(URL="strong", title=[TITLE])
 
     result, _ = search_with_works([weak, strong])
 
@@ -155,8 +189,8 @@ def test_best_scoring_work_is_chosen():
 
 
 def test_first_work_wins_a_tie():
-    first = openalex_work(id="first")
-    second = openalex_work(id="second")
+    first = crossref_work(URL="first")
+    second = crossref_work(URL="second")
 
     result, _ = search_with_works([first, second])
 
@@ -164,8 +198,8 @@ def test_first_work_wins_a_tie():
 
 
 def test_matching_year_breaks_title_tie():
-    wrong_year = openalex_work(id="wrong-year", publication_year=2001)
-    right_year = openalex_work(id="right-year", publication_year=1950)
+    wrong_year = crossref_work(URL="wrong-year", published={"date-parts": [[2001]]})
+    right_year = crossref_work(URL="right-year", published={"date-parts": [[1950]]})
 
     result, _ = search_with_works([wrong_year, right_year], year="1950")
 
@@ -173,8 +207,8 @@ def test_matching_year_breaks_title_tie():
 
 
 def test_matching_author_breaks_title_tie():
-    other = openalex_work(id="other", authorships=[{"author": {"display_name": "Someone Else"}}])
-    turing = openalex_work(id="turing")
+    other = crossref_work(URL="other", author=[{"given": "Someone", "family": "Else"}])
+    turing = crossref_work(URL="turing")
 
     result, _ = search_with_works([other, turing], author="Turing, Alan")
 
@@ -182,9 +216,9 @@ def test_matching_author_breaks_title_tie():
 
 
 def test_year_compared_as_string():
-    # BibTeX years are strings, OpenAlex years are ints
-    other = openalex_work(id="other", publication_year=1951)
-    match = openalex_work(id="match", publication_year=1950)
+    # BibTeX years are strings, Crossref years are ints
+    other = crossref_work(URL="other", published={"date-parts": [[1951]]})
+    match = crossref_work(URL="match", published={"date-parts": [[1950]]})
 
     result, _ = search_with_works([other, match], year=1950)
 
@@ -192,10 +226,7 @@ def test_year_compared_as_string():
 
 
 def test_author_match_uses_first_author_surname_only():
-    # the second BibTeX author matches the work, the first does not
-    work = openalex_work(title="Computing Machinery", authorships=[
-        {"author": {"display_name": "Alan M. Turing"}},
-    ])
+    work = crossref_work(title=["Computing Machinery"])
 
     # title similarity 0.5 alone is below the threshold; only the first
     # author ("Smith") is checked, so no author bonus is added
@@ -205,7 +236,7 @@ def test_author_match_uses_first_author_surname_only():
 
 
 def test_author_match_is_case_insensitive():
-    work = openalex_work(title="Computing Machinery")
+    work = crossref_work(title=["Computing Machinery"])
 
     # 0.5 title similarity + 0.2 author bonus passes the 0.6 threshold
     result, _ = search_with_works([work], author="TURING, ALAN")
@@ -217,7 +248,7 @@ def test_author_match_is_case_insensitive():
 
 def test_score_exactly_at_threshold_is_accepted():
     # 3 of 5 search words match -> 0.6
-    work = openalex_work(title="alpha beta gamma")
+    work = crossref_work(title=["alpha beta gamma"])
 
     result, _ = search_with_works([work], title="alpha beta gamma delta epsilon")
 
@@ -226,7 +257,7 @@ def test_score_exactly_at_threshold_is_accepted():
 
 def test_low_title_similarity_returns_none():
     # 2 of 5 search words match -> 0.4
-    work = openalex_work(title="alpha beta")
+    work = crossref_work(title=["alpha beta"])
 
     result, _ = search_with_works([work], title="alpha beta gamma delta epsilon")
 
@@ -235,7 +266,7 @@ def test_low_title_similarity_returns_none():
 
 def test_year_bonus_lifts_score_over_threshold():
     # 0.4 + 0.2 year bonus
-    work = openalex_work(title="alpha beta", publication_year=2020)
+    work = crossref_work(title=["alpha beta"], published={"date-parts": [[2020]]})
 
     result, _ = search_with_works([work], title="alpha beta gamma delta epsilon", year="2020")
 
@@ -244,7 +275,7 @@ def test_year_bonus_lifts_score_over_threshold():
 
 def test_year_and_author_bonus_lift_score_over_threshold():
     # 0.2 + 0.2 year bonus + 0.2 author bonus
-    work = openalex_work(title="alpha", publication_year=2020)
+    work = crossref_work(title=["alpha"], published={"date-parts": [[2020]]})
 
     result, _ = search_with_works(
         [work], title="alpha beta gamma delta epsilon", author="Turing, Alan", year="2020"
@@ -255,8 +286,8 @@ def test_year_and_author_bonus_lift_score_over_threshold():
 
 def test_unrelated_results_return_none():
     works = [
-        openalex_work(title="Protein Folding Dynamics"),
-        openalex_work(title="A Survey of Graph Theory"),
+        crossref_work(title=["Protein Folding Dynamics"]),
+        crossref_work(title=["A Survey of Graph Theory"]),
     ]
 
     result, _ = search_with_works(works)
@@ -272,9 +303,10 @@ def test_no_results_returns_none():
     assert result is None
 
 
-def test_missing_results_key_returns_none():
+@pytest.mark.parametrize("body", [{}, {"message": {}}])
+def test_missing_items_returns_none(body):
     with patch("app.services.keyword_search.requests.get") as mock_get:
-        mock_get.return_value = make_response({})
+        mock_get.return_value = make_response(body)
         assert search_by_keywords(TITLE) is None
 
 
@@ -306,21 +338,11 @@ def test_invalid_json_returns_none():
 
 # ---------- known bugs ----------
 
-@pytest.mark.xfail(strict=True, raises=AttributeError,
-                   reason="title_similarity calls .lower() on a None title from OpenAlex")
-def test_work_with_null_title_is_skipped():
-    works = [openalex_work(id="untitled", title=None), openalex_work(id="good")]
-
-    result, _ = search_with_works(works)
-
-    assert result["url"] == "good"
-
-
 @pytest.mark.xfail(strict=True,
                    reason="author bonus only works for 'Surname, Given' BibTeX names; "
                           "'Given Surname' is matched as the whole name")
 def test_author_bonus_with_given_name_first_format():
-    work = openalex_work(title="Computing Machinery")
+    work = crossref_work(title=["Computing Machinery"])
 
     result, _ = search_with_works([work], author="Alan Turing")
 
