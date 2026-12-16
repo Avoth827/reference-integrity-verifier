@@ -1,8 +1,16 @@
-# Backend
+### Backend — Reference Integrity Verifier
 
 ## Overview
+The backend is a Flask-based API that parses BibTeX references and validates their bibliographic metadata using external sources.
 
-The backend of the Reference Integrity Verifier is built using Python and Flask. It provides a `POST` API endpoint to process BibTeX references, retrieve metadata and compare reference information.
+## Technology Stack
+* Python 3.12.10
+* Flask 3.1.3
+* Werkzeug 3.1.9
+* Requests
+* BeautifulSoup4
+* Crossref API
+* BibTeXParser 1.4.4
 
 ## Backend Structure
 
@@ -20,11 +28,25 @@ backend/
 ├── tests/
 │   ├── test_bibtex_parser.py
 │   ├── test_comparison_bibtex_integration.py
+│   ├── test_doi_checker.py
+│   ├── test_keyword_search.py
 │   ├── test_metadata_comparison.py
+│   ├── test_url_scraper.py
 │   └── test_valid_references.py
 ├── run.py
-└── requirements.txt
+├── requirements.txt
+└── README.md
 ```
+
+## Features
+* Parses BibTeX references.
+* Checks publication metadata using Crossref when a DOI is available.
+* Retrieves webpage metadata when a URL is available.
+* Searches for publications by title using Crossref when DOI and URL information are unavailable.
+* Compares original reference information with retrieved metadata.
+* Identifies missing information and metadata mismatches.
+* Provides suggested corrections when available.
+
 
 ## Setup
 
@@ -52,6 +74,12 @@ The backend runs at `http://127.0.0.1:5000`.
 ## API Endpoint
 
 `POST /api/validate`
+
+Accepts BibTeX input or a `.bib` file through a POST request.
+
+Returns validation results, including citation keys, metadata, verification status, and suggested corrections.
+
+
 
 ## Sample BibTeX Input
 
