@@ -321,7 +321,7 @@ def test_validate_missing_info_reference():
 
     data = response.get_json()
 
-    assert data["results"][0]["status"] == "missing info"
+    assert data["results"][0]["status"] == "missing_info"
     assert data["results"][0]["missing_fields"] == ["journal"]
 
 def test_validate_not_found_references():
@@ -346,5 +346,5 @@ def test_validate_not_found_references():
 
     data = response.get_json()
 
-    assert data["results"][0]["status"] == "Not found"
-    assert data["results"][0]["suggestions"] == ["No suggestions available"]
+    assert data["results"][0]["status"] == "not_found"
+    assert data["results"][0]["suggestions"] == "No suggestions available"
