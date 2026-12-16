@@ -262,3 +262,88 @@ def test_validate_multiple_valid_reference():
     assert data["results"][0]["status"] == "correct"
     assert data["results"][1]["title"] == "The Textbook"
     assert data["results"][1]["status"] == "correct"
+
+# Tests for integration
+
+def test_validate_possible_match_reference():
+    app = create_app()
+    client = app.test_client()
+
+    bibtex = """
+    @article{turing1950, 
+        author = {Turing, Alan M.},
+        title = {Computing Machinery and Intelligience},
+        journal = {Mind},
+        year = {1950}
+    }
+    """
+
+    # retrieved year is different
+    with patch("app.routes.search_by_keywords") as mock_search:
+        mock_search.return_value = {
+            "author" : "Turing, Alan M.",
+            "title": "Computing Machinery and Intelligience",
+            "year": "1951"
+        }    
+
+        response = client.post("/api/validate", json={"bibtex": bibtex})
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["results"][0]["status"] == "possible_match"
+    assert data["results"][0]["mismatched_fields"] == ["year"]
+
+def test_validate_missing_info_reference():
+    app = create_app()
+    client = app.test_client()
+
+    # article with no journal
+    bibtex = """
+    @article{turing1950,
+            author  = {Turing, Alan M.},
+            title   = {Computing Machinery and Intelligence},
+            year    = {1950}
+    }
+    """
+
+    with patch("app.routes.search_by_keywords") as mock_search:
+        mock_search.return_value  = {
+            "author": "Turing, Alan M.",
+            "title": "Computing Machinery and Intelligience",
+            "year": "1950"
+        }
+
+        response = client.post("/api/validate", json={"bibtex": bibtex})
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["results"][0]["status"] == "missing info"
+    assert data["results"][0]["missing_fields"] == ["journal"]
+
+def test_validate_missing_info_reference():
+    app = create_app()
+    client = app.test_client()
+
+    # article with no journal
+    bibtex = """
+    @article{turing1950,
+            author  = {Turing, Alan M.},
+            title   = {Computing Machinery and Intelligence},
+            year    = {1950}
+    }
+    """
+
+    with patch("app.routes.search_by_keywords") as mock_search:
+        mock_search.return_value  = None
+        response = client.post("/api/validate", json={"bibtex": bibtex})
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["results"][0]["status"] == "Not found"
+    assert data["results"][0]["suggestions"] == ["No suggestions available"]
