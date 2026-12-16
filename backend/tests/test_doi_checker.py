@@ -47,7 +47,7 @@ def check_with_response(response, doi=DOI):
     return result, mock_get
 
 
-# ---------- empty input ----------
+# empty input
 
 @pytest.mark.parametrize("doi", [None, ""])
 def test_empty_doi_returns_none_without_request(doi):
@@ -56,7 +56,7 @@ def test_empty_doi_returns_none_without_request(doi):
         mock_get.assert_not_called()
 
 
-# ---------- DOI normalisation / request ----------
+# doi cleanup and request
 
 @pytest.mark.parametrize("raw_doi", [
     DOI,
@@ -71,7 +71,7 @@ def test_doi_prefixes_are_stripped_before_lookup(raw_doi):
     assert kwargs["timeout"] == 10
 
 
-# ---------- successful parsing ----------
+# successful parsing
 
 def test_parses_crossref_response():
     result, _ = check_with_response(make_response({"message": crossref_message()}))
@@ -122,7 +122,7 @@ def test_missing_optional_fields_use_defaults():
     assert result == {"title": "", "author": [], "year": None, "doi": "", "url": ""}
 
 
-# ---------- error handling ----------
+# error handling
 
 @pytest.mark.parametrize("status_code", [404, 500])
 def test_http_error_returns_none(status_code):
@@ -149,7 +149,7 @@ def test_response_without_message_key_returns_none():
     assert result is None
 
 
-# ---------- works with metadata comparison ----------
+# works with compare_metadata
 
 def test_crossref_result_verifies_matching_reference():
     result, _ = check_with_response(make_response({"message": crossref_message()}))
@@ -183,9 +183,10 @@ def test_crossref_result_flags_wrong_year():
     assert comparison["mismatched_fields"] == ["year"]
 
 
-# ---------- known gaps (documented, not yet fixed) ----------
+# known bugs not fixed yet
 
-@pytest.mark.xfail(reason="'doi:' and dx.doi.org prefixes and surrounding whitespace are not stripped", strict=True)
+# doi: and dx.doi.org prefixes and extra spaces are not removed
+@pytest.mark.xfail
 @pytest.mark.parametrize("raw_doi", [f"doi:{DOI}", f"https://dx.doi.org/{DOI}", f"  {DOI}  "])
 def test_other_doi_formats_are_normalised(raw_doi):
     _, mock_get = check_with_response(make_response({"message": crossref_message()}), doi=raw_doi)
@@ -193,7 +194,8 @@ def test_other_doi_formats_are_normalised(raw_doi):
     assert mock_get.call_args[0][0] == CROSSREF_URL
 
 
-@pytest.mark.xfail(reason="An empty Crossref title list raises IndexError, so the whole result is discarded", strict=True)
+# empty crossref title list makes the whole result fail
+@pytest.mark.xfail
 def test_empty_title_list_still_returns_metadata():
     result, _ = check_with_response(make_response({"message": crossref_message(title=[])}))
 

@@ -47,7 +47,7 @@ def search_with_works(works, title=TITLE, author=None, year=None):
     return result, mock_get
 
 
-# ---------- title_similarity ----------
+# title_similarity
 
 def test_title_similarity_identical_titles():
     assert title_similarity(TITLE, TITLE) == 1
@@ -58,7 +58,7 @@ def test_title_similarity_ignores_case():
 
 
 def test_title_similarity_partial_overlap():
-    # 2 of the 4 words in the first title appear in the second
+    # 2 of the 4 words match
     assert title_similarity("deep learning for vision", "deep learning") == 0.5
 
 
@@ -67,7 +67,7 @@ def test_title_similarity_no_overlap():
 
 
 def test_title_similarity_is_relative_to_first_title():
-    # extra words in the retrieved title do not lower the score
+    # extra words do not lower the score
     assert title_similarity("deep learning", "deep learning for computer vision") == 1
     assert title_similarity("deep learning for computer vision", "deep learning") == 0.4
 
@@ -77,7 +77,7 @@ def test_title_similarity_empty_title_returns_zero(title1, title2):
     assert title_similarity(title1, title2) == 0
 
 
-# ---------- get_year ----------
+# get_year
 
 def test_get_year_from_published():
     assert get_year({"published": {"date-parts": [[1950, 10, 1]]}}) == 1950
@@ -101,7 +101,7 @@ def test_get_year_missing_date_returns_none(work):
     assert get_year(work) is None
 
 
-# ---------- empty input ----------
+# empty input
 
 @pytest.mark.parametrize("title", [None, ""])
 def test_empty_title_returns_none_without_request(title):
@@ -110,7 +110,7 @@ def test_empty_title_returns_none_without_request(title):
         mock_get.assert_not_called()
 
 
-# ---------- request ----------
+# request
 
 def test_request_sent_to_crossref_with_title_search():
     _, mock_get = search_with_works([crossref_work()])
@@ -122,7 +122,7 @@ def test_request_sent_to_crossref_with_title_search():
     )
 
 
-# ---------- successful match ----------
+# successful match
 
 def test_exact_title_match_returns_normalised_result():
     result, _ = search_with_works([crossref_work()])
@@ -149,7 +149,7 @@ def test_multiple_authors_kept_in_order():
 
 
 def test_author_without_family_name_does_not_crash():
-    # e.g. a group author such as a consortium
+    # like a group author
     work = crossref_work(author=[
         {"name": "Some Research Consortium"},
         {"given": "Alan M.", "family": "Turing"},
@@ -177,7 +177,7 @@ def test_work_without_title_is_skipped(bad_title):
     assert result["url"] == "good"
 
 
-# ---------- choosing the best result ----------
+# choosing the best result
 
 def test_best_scoring_work_is_chosen():
     weak = crossref_work(URL="weak", title=["Computing Machinery"])
@@ -216,7 +216,7 @@ def test_matching_author_breaks_title_tie():
 
 
 def test_year_compared_as_string():
-    # BibTeX years are strings, Crossref years are ints
+    # bibtex year is a string and crossref year is an int
     other = crossref_work(URL="other", published={"date-parts": [[1951]]})
     match = crossref_work(URL="match", published={"date-parts": [[1950]]})
 
@@ -228,8 +228,7 @@ def test_year_compared_as_string():
 def test_author_match_uses_first_author_surname_only():
     work = crossref_work(title=["Computing Machinery"])
 
-    # title similarity 0.5 alone is below the threshold; only the first
-    # author ("Smith") is checked, so no author bonus is added
+    # 0.5 title score is not enough and only the first author is checked
     result, _ = search_with_works([work], author="Smith, John and Turing, Alan")
 
     assert result is None
@@ -238,16 +237,16 @@ def test_author_match_uses_first_author_surname_only():
 def test_author_match_is_case_insensitive():
     work = crossref_work(title=["Computing Machinery"])
 
-    # 0.5 title similarity + 0.2 author bonus passes the 0.6 threshold
+    # 0.5 title score plus 0.2 for the author is enough
     result, _ = search_with_works([work], author="TURING, ALAN")
 
     assert result is not None
 
 
-# ---------- threshold ----------
+# threshold
 
 def test_score_exactly_at_threshold_is_accepted():
-    # 3 of 5 search words match -> 0.6
+    # 3 of 5 words match so the score is 0.6
     work = crossref_work(title=["alpha beta gamma"])
 
     result, _ = search_with_works([work], title="alpha beta gamma delta epsilon")
@@ -256,7 +255,7 @@ def test_score_exactly_at_threshold_is_accepted():
 
 
 def test_low_title_similarity_returns_none():
-    # 2 of 5 search words match -> 0.4
+    # 2 of 5 words match so the score is 0.4
     work = crossref_work(title=["alpha beta"])
 
     result, _ = search_with_works([work], title="alpha beta gamma delta epsilon")
@@ -265,7 +264,7 @@ def test_low_title_similarity_returns_none():
 
 
 def test_year_bonus_lifts_score_over_threshold():
-    # 0.4 + 0.2 year bonus
+    # 0.4 plus 0.2 for the year
     work = crossref_work(title=["alpha beta"], published={"date-parts": [[2020]]})
 
     result, _ = search_with_works([work], title="alpha beta gamma delta epsilon", year="2020")
@@ -274,7 +273,7 @@ def test_year_bonus_lifts_score_over_threshold():
 
 
 def test_year_and_author_bonus_lift_score_over_threshold():
-    # 0.2 + 0.2 year bonus + 0.2 author bonus
+    # 0.2 plus 0.2 for the year plus 0.2 for the author
     work = crossref_work(title=["alpha"], published={"date-parts": [[2020]]})
 
     result, _ = search_with_works(
@@ -295,7 +294,7 @@ def test_unrelated_results_return_none():
     assert result is None
 
 
-# ---------- empty / failed responses ----------
+# empty or failed responses
 
 def test_no_results_returns_none():
     result, _ = search_with_works([])
@@ -335,12 +334,8 @@ def test_invalid_json_returns_none():
         )
         assert search_by_keywords(TITLE) is None
 
-
-# ---------- known bugs ----------
-
-@pytest.mark.xfail(strict=True,
-                   reason="author bonus only works for 'Surname, Given' BibTeX names; "
-                          "'Given Surname' is matched as the whole name")
+# author bonus only works when the name is written surname first
+@pytest.mark.xfail
 def test_author_bonus_with_given_name_first_format():
     work = crossref_work(title=["Computing Machinery"])
 

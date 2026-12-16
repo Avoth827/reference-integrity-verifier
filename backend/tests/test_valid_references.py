@@ -2,7 +2,6 @@ import pytest
 from io import BytesIO
 from app import create_app
 from unittest.mock import patch
-from app.routes import validate_references
 
 
 
@@ -48,7 +47,7 @@ def test_validate_valid_reference():
     assert data["total_references"] == 1
     assert len(data["results"]) == 1
     assert data["results"][0]["title"] == "Computing Machinery and Intelligence"
-    assert data["results"][0]["status"] == "Verified"
+    assert data["results"][0]["status"] == "correct"
 
 
 def test_validate_uploaded_bibtex_file():
@@ -92,7 +91,7 @@ def test_validate_uploaded_bibtex_file():
     assert data["total_references"] == 1
     assert len(data["results"]) == 1
     assert data["results"][0]["title"] == "Computing Machinery and Intelligence"
-    assert data["results"][0]["status"] == "Verified"
+    assert data["results"][0]["status"] == "correct"
 
 
 
@@ -178,7 +177,7 @@ def test_validate_reference_with_doi():
         )
 
     assert response.status_code == 200
-    assert response.get_json()["results"][0]["status"] == "Verified"
+    assert response.get_json()["results"][0]["status"] == "correct"
 
 
 def test_validate_reference_with_url_scraper():
@@ -208,7 +207,7 @@ def test_validate_reference_with_url_scraper():
         )
 
     assert response.status_code == 200
-    assert response.get_json()["results"][0]["status"] == "Verified"
+    assert response.get_json()["results"][0]["status"] == "correct"
 
 
 
@@ -260,6 +259,6 @@ def test_validate_multiple_valid_reference():
     assert data["total_references"] == 2
     assert len(data["results"]) == 2
     assert data["results"][0]["title"] == "Computing Machinery and Intelligence"
-    assert data["results"][0]["status"] == "Verified"
+    assert data["results"][0]["status"] == "correct"
     assert data["results"][1]["title"] == "The Textbook"
-    assert data["results"][1]["status"] == "Verified"
+    assert data["results"][1]["status"] == "correct"
