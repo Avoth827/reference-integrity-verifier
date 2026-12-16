@@ -324,19 +324,20 @@ def test_validate_missing_info_reference():
     assert data["results"][0]["status"] == "missing info"
     assert data["results"][0]["missing_fields"] == ["journal"]
 
-def test_validate_missing_info_reference():
+def test_validate_not_found_references():
     app = create_app()
     client = app.test_client()
 
-    # article with no journal
     bibtex = """
     @article{turing1950,
             author  = {Turing, Alan M.},
             title   = {Computing Machinery and Intelligence},
+            journal = {Mind},
             year    = {1950}
     }
     """
 
+    # nothing found online
     with patch("app.routes.search_by_keywords") as mock_search:
         mock_search.return_value  = None
         response = client.post("/api/validate", json={"bibtex": bibtex})
