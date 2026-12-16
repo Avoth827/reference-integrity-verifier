@@ -284,6 +284,15 @@ body {
     color: #b45309;
 }
 
+.result-card[data-status="possible_match"] {
+    border-left-color: #2563eb;
+}
+
+.result-card[data-status="possible_match"] .status-badge {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
 .result-card[data-status="not_found"] {
     border-left-color: #dc2626;
 }
