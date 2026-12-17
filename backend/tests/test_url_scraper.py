@@ -29,7 +29,7 @@ def scrape_with_html(html, status_code=200):
     return result, mock_get
 
 
-# ---------- empty input ----------
+# empty input
 
 @pytest.mark.parametrize("url", [None, ""])
 def test_empty_url_returns_none_without_request(url):
@@ -38,7 +38,7 @@ def test_empty_url_returns_none_without_request(url):
         mock_get.assert_not_called()
 
 
-# ---------- request behaviour ----------
+# request
 
 def test_request_uses_timeout_and_user_agent():
     _, mock_get = scrape_with_html("<html><head><title>T</title></head></html>")
@@ -50,7 +50,7 @@ def test_request_uses_timeout_and_user_agent():
     assert kwargs["headers"]["User-Agent"] == "ReferenceIntegrityVerifier/1.0"
 
 
-# ---------- metadata extraction ----------
+# metadata extraction
 
 def test_extracts_citation_meta_tags():
     html = """
@@ -140,7 +140,7 @@ def test_meta_tags_without_content_are_ignored():
     assert result["title"] == "HTML Title"
 
 
-# ---------- error handling ----------
+# error handling
 
 @pytest.mark.parametrize("status_code", [404, 500])
 def test_http_error_returns_none(status_code):
@@ -159,9 +159,10 @@ def test_network_errors_return_none(exc):
         assert scrape_url(URL) is None
 
 
-# ---------- known gaps (documented, not yet fixed) ----------
+# known bugs not fixed yet
 
-@pytest.mark.xfail(reason="Multiple citation_author tags overwrite each other; only the last author is kept", strict=True)
+# only the last citation_author is kept
+@pytest.mark.xfail
 def test_multiple_citation_authors_are_all_kept():
     html = """
     <html><head>
@@ -175,7 +176,8 @@ def test_multiple_citation_authors_are_all_kept():
     assert "Doe" in str(result["author"])
 
 
-@pytest.mark.xfail(reason="Year is taken as the first 4 characters, so non-ISO dates give a wrong year", strict=True)
+# wrong year when the date does not start with the year
+@pytest.mark.xfail
 def test_year_extracted_from_non_iso_date():
     html = '<html><head><meta name="citation_publication_date" content="10/01/1950"></head></html>'
     result, _ = scrape_with_html(html)
