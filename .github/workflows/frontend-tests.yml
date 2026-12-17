@@ -1,0 +1,91 @@
+name: Frontend Integration Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/frontend-tests.yml"
+
+  pull_request:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/frontend-tests.yml"
+
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt
+
+      # both servers keep running in the background for the next steps
+      - name: Start backend
+        working-directory: backend
+        # nohup keeps the server running after this step ends, & runs it in the background
+        run: nohup python run.py > backend.log 2>&1 & # 2 is the code for errors, > sends it to the place, 1 is for normal output, & means this works in the background
+
+      - name: Start frontend
+        working-directory: frontend
+        run: nohup python -m http.server 5500 > frontend.log 2>& 1 &
+
+      - name: Wait for servers
+        run: |
+          curl --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:5000/
+          curl --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:5500/
+
+      - name: Check frontend page loads
+        run: |
+          curl -i http://localhost:5500/ > page.txt
+          grep " 200 " page.txt
+          grep "BibTeX Validator" page.txt
+
+      - name: Check frontend scripts load
+        run: |
+          for file in app.js api.js ui.js config.js; do
+            curl -i http://localhost:5500/$file | grep " 200 "
+          done
+
+      # the browser asks the backend first if the frontend is allowed
+      - name: Check backend allows the frontend
+        run: |
+          curl -i -X OPTIONS http://127.0.0.1:5000/api/validate \
+            -H "Origin: http://localhost:5500" \
+            -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: content-type" > preflight.txt
+          cat preflight.txt
+          grep -i "Access-Control-Allow-Origin: http://localhost:5500" preflight.txt
+
+      - name: Check backend returns results for the frontend
+        run: |
+          curl -i -X POST http://127.0.0.1:5000/api/validate \
+            -H "Content-Type: application/json" \
+            -H "Origin: http://localhost:5500" \
+            -d '{"bibtex": "@article{turing1950, author={Turing, Alan M.}, title={Computing Machinery and Intelligence}, journal={Mind}, year={1950}}"}' > response.txt
+          cat response.txt
+          grep " 200 " response.txt
+          grep -i "Access-Control-Allow-Origin: http://localhost:5500" response.txt
+          grep -E '"total_references": ?1' response.txt
+          grep -E '"status": ?"(correct|missing_info|possible_match|not_found)"' response.txt
+
+      - name: Show server logs
+        if: failure()
+        run: |
+          cat backend/backend.log
+          cat frontend/frontend.log
