@@ -1,4 +1,4 @@
-from flask import request, jsonify
+from flask import request, jsonify, current_app
 
 from app.services.bibtex_parser import parse_bibtex
 from app.services.doi_checker import check_doi
@@ -9,11 +9,15 @@ from app.services.metadata_comparison import compare_metadata
 
 def register_routes(app):
 
-    @app.get("/")
+    @app.get("/api")
     def home():
         return jsonify({
             "message": "Reference Integrity Verifier API is running"
         })
+
+    @app.get("/")
+    def index():
+        return current_app.send_static_file("index.html")
 
 
     @app.post("/api/validate")
